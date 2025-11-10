@@ -51,7 +51,6 @@ class RestaurantRemoteMediator(
                 }
             }
 
-            println("Calling api with : $loadType and $nextLink")
             // Make API call (first page OR next page)
             val response = if (nextLink == null) {
                 api.searchPlaces(
@@ -72,10 +71,8 @@ class RestaurantRemoteMediator(
 
             val endOfPaginationReached = places.size < RestaurantRepository.PAGE_SIZE
 
-            println("Success: ${places.size} $endOfPaginationReached $nextPageLink")
             roomDB.withTransaction {
                 if (loadType == LoadType.REFRESH) {
-                    println("Deleting by location")
                     restaurantDao.deleteRestaurantsByLocation(searchLocation)
                     remoteKeysDao.clearKeys(searchLocation)
                 }

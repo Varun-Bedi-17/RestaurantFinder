@@ -57,7 +57,6 @@ class RestaurantListFragment : Fragment() {
             loadCurrentLocation()
         } else {
             showSnackbar(binding.root, "Location permission denied. Using default location.")
-            println("Calling on denied location")
             loadRestaurants()
         }
     }
@@ -135,7 +134,23 @@ class RestaurantListFragment : Fragment() {
 
         // Show progress bar on initial load
         restaurantAdapter.addLoadStateListener { loadState ->
-            binding.progressBar.isVisible = loadState.source.refresh is LoadState.Loading && restaurantAdapter.itemCount == 0
+            val isListEmpty = restaurantAdapter.itemCount == 0
+            val isLoading = loadState.source.refresh is LoadState.Loading
+
+            // Show progress bar only on very first load
+            binding.progressBar.isVisible = isLoading && isListEmpty
+
+            // Show RecyclerView only when data loaded
+            binding.rvRestaurants.isVisible = !isLoading || !isListEmpty
+
+            // Optional: hide footer loader when initial load
+            if (isListEmpty && isLoading) {
+                binding.rvRestaurants.adapter = restaurantAdapter // without footer
+            } else {
+                binding.rvRestaurants.adapter = restaurantAdapter.withLoadStateFooter(
+                    footer = RestaurantLoadStateAdapter { restaurantAdapter.retry() }
+                )
+            }
         }
 
     }
@@ -173,15 +188,11 @@ class RestaurantListFragment : Fragment() {
                     currentLatitude = location.latitude
                     currentLongitude = location.longitude
                 }
-                println("Calling from sucess")
                 loadRestaurants()
             }.addOnFailureListener {
-                println("Calling from failure")
-
                 loadRestaurants()
             }
         } catch (e: SecurityException) {
-            println("Calling from exception")
             loadRestaurants()
         }
     }
@@ -190,12 +201,10 @@ class RestaurantListFragment : Fragment() {
      * Load restaurants with current location
      */
     private fun loadRestaurants() {
-        println("Coming in load fragment")
         val userId = authViewModel.currentUser.value?.id ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             restaurantViewModel.loadRestaurants(currentLatitude, currentLongitude, userId)
                 .collectLatest { pagingData ->
-                    println("Coming in collect latest")
                     restaurantAdapter.submitData(pagingData)
                 }
         }

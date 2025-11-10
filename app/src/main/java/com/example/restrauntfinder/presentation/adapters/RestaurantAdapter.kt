@@ -84,6 +84,7 @@ class RestaurantAdapter(
         }
     }
 
+
     /**
      * DiffUtil for efficient list updates
      */

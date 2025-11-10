@@ -38,7 +38,6 @@ class RestaurantViewModel(
      * Load restaurants for a location with pagination
      */
     fun loadRestaurants(latitude: Double, longitude: Double, userId: Long): Flow<PagingData<RestaurantEntity>> {
-        println("Coming in load restraunt viewmodel")
         return repository.getRestaurantsPaged(latitude, longitude, userId)
                 .cachedIn(viewModelScope)
     }
@@ -65,7 +64,6 @@ class RestaurantViewModel(
      * Clean old cached data
      */
     private fun cleanOldCache() {
-        println("Cleaning old cache")
         viewModelScope.launch {
             repository.cleanOldCache()
         }

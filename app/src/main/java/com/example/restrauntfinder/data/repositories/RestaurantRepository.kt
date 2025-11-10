@@ -52,7 +52,6 @@ class RestaurantRepository(
         val pagingSourceFactory = {
             restaurantDao.getRestaurantsPagingSource(searchLocation, userId)
         }
-        println("Coming in repo pager $searchLocation")
         return Pager(
             config = PagingConfig(
                 pageSize = PAGE_SIZE,
